@@ -1,0 +1,131 @@
+<div class="login-container">
+  <!-- Colonne gauche - Visuel -->
+  <div class="login-visual">
+    <div class="visual-content">
+      <div class="logo-section">
+        <div class="logo-icon">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M24 4L24 44M4 24L44 24" stroke="white" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="24" cy="24" r="20" stroke="white" stroke-width="3"/>
+          </svg>
+        </div>
+        <h2 class="hospital-name">Système DME Hospitalier</h2>
+      </div>
+      
+      <div class="illustration">
+        <svg width="280" height="280" viewBox="0 0 280 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="140" cy="140" r="100" fill="rgba(255,255,255,0.1)" stroke="white" stroke-width="2"/>
+          <path d="M140 80V200M80 140H200" stroke="white" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="140" cy="140" r="60" stroke="white" stroke-width="3" stroke-dasharray="5 5"/>
+        </svg>
+      </div>
+      
+      <p class="tagline">Votre santé, sécurisée et accessible</p>
+    </div>
+  </div>
+
+  <!-- Colonne droite - Formulaire -->
+  <div class="login-form-section" role="main">
+    <div class="form-container" [class.shake]="shakeAnimation">
+      <div class="form-header">
+        <h1>Connexion</h1>
+        <p class="subtitle">Accédez à votre espace sécurisé</p>
+      </div>
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+        <!-- Champ Email -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Adresse email</mat-label>
+          <input 
+            matInput 
+            type="email" 
+            formControlName="email"
+            autocomplete="email"
+            aria-label="Adresse email"
+            aria-required="true"
+            [attr.aria-describedby]="email?.invalid && email?.touched ? 'email-error' : null"
+            placeholder="exemple@hopital.fr">
+          <mat-icon matPrefix>mail</mat-icon>
+          <mat-error id="email-error" aria-live="assertive">
+            {{ getEmailErrorMessage() }}
+          </mat-error>
+        </mat-form-field>
+
+        <!-- Champ Mot de passe -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Mot de passe</mat-label>
+          <input 
+            matInput 
+            [type]="hidePassword ? 'password' : 'text'"
+            formControlName="password"
+            autocomplete="current-password"
+            aria-label="Mot de passe"
+            aria-required="true"
+            [attr.aria-describedby]="password?.invalid && password?.touched ? 'password-error' : null"
+            placeholder="••••••••">
+          <mat-icon matPrefix>lock</mat-icon>
+          <button 
+            mat-icon-button 
+            matSuffix 
+            type="button"
+            (click)="togglePasswordVisibility()"
+            [attr.aria-label]="hidePassword ? 'Afficher le mot de passe' : 'Masquer le mot de passe'">
+            <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          <mat-error id="password-error" aria-live="assertive">
+            {{ getPasswordErrorMessage() }}
+          </mat-error>
+        </mat-form-field>
+
+        <!-- Lien mot de passe oublié -->
+        <div class="forgot-password">
+          <a routerLink="/auth/forgot-password" class="link-primary">Mot de passe oublié ?</a>
+        </div>
+
+        <!-- Bouton de connexion -->
+        <button 
+          mat-raised-button 
+          color="primary" 
+          type="submit"
+          class="submit-button full-width"
+          [disabled]="(isLoading$ | async) || loginForm.invalid"
+          aria-label="Se connecter au système">
+          <span *ngIf="!(isLoading$ | async)">Se connecter</span>
+          <mat-spinner 
+            *ngIf="isLoading$ | async" 
+            diameter="24" 
+            color="accent"
+            aria-label="Connexion en cours">
+          </mat-spinner>
+        </button>
+
+        <!-- Séparateur -->
+        <div class="divider">
+          <span>ou</span>
+        </div>
+
+        <!-- Lien inscription patient -->
+        <div class="register-section">
+          <p class="register-text">
+            Pas encore de compte ? 
+            <a routerLink="/auth/register" class="link-secondary">S'inscrire</a>
+          </p>
+          <p class="staff-info">
+            <mat-icon class="info-icon">info</mat-icon>
+            Accès réservé au personnel : contactez votre administrateur
+          </p>
+        </div>
+      </form>
+    </div>
+
+    <!-- Footer -->
+    <div class="form-footer">
+      <p>&copy; 2026 Système DME Hospitalier. Tous droits réservés.</p>
+      <div class="footer-links">
+        <a href="#" class="footer-link">Politique de confidentialité</a>
+        <span class="separator">•</span>
+        <a href="#" class="footer-link">Conditions d'utilisation</a>
+      </div>
+    </div>
+  </div>
+</div>

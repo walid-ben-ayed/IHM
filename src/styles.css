@@ -1,0 +1,111 @@
+/* Importation des polices Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Nunito:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/icon?family=Material+Icons');
+
+/* Reset et styles globaux */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  font-family: 'Nunito', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  background-color: #F4F6FA;
+  color: #1A202C;
+}
+
+/* Variables CSS globales - Charte DME */
+:root {
+  --primary: #1A6FBF;
+  --primary-dark: #0D4F8C;
+  --secondary: #27AE8F;
+  --danger: #D94F3D;
+  --warning: #E8A838;
+  --neutral-100: #F4F6FA;
+  --neutral-200: #E2E8F0;
+  --neutral-600: #4A5568;
+  --neutral-900: #1A202C;
+  --white: #FFFFFF;
+  --shadow: 0 4px 16px rgba(26, 111, 191, 0.10);
+}
+
+/* Typographie globale */
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 700;
+}
+
+p, span, div, input, button, a {
+  font-family: 'Nunito', sans-serif;
+}
+
+code, pre {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Accessibilité - Focus visible */
+*:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Scrollbar personnalisée */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--neutral-100);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--neutral-600);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary);
+}
+
+/* Material Design overrides */
+.mat-mdc-form-field {
+  font-family: 'Nunito', sans-serif !important;
+}
+
+.mat-mdc-button, .mat-mdc-raised-button {
+  font-family: 'Nunito', sans-serif !important;
+  font-weight: 600 !important;
+}
+
+/* Utilitaires */
+.full-width {
+  width: 100%;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.mt-1 { margin-top: 0.5rem; }
+.mt-2 { margin-top: 1rem; }
+.mt-3 { margin-top: 1.5rem; }
+.mt-4 { margin-top: 2rem; }
+
+.mb-1 { margin-bottom: 0.5rem; }
+.mb-2 { margin-bottom: 1rem; }
+.mb-3 { margin-bottom: 1.5rem; }
+.mb-4 { margin-bottom: 2rem; }
+
+.p-1 { padding: 0.5rem; }
+.p-2 { padding: 1rem; }
+.p-3 { padding: 1.5rem; }
+.p-4 { padding: 2rem; }

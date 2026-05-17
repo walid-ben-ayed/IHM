@@ -1,0 +1,176 @@
+<div class="ordonnances-container">
+  <!-- En-tête -->
+  <div class="page-header">
+    <div class="header-title">
+      <h1>
+        <mat-icon>medication</mat-icon>
+        Mes Ordonnances
+        <span class="badge" [matBadge]="totalOrdonnances" matBadgeColor="primary"></span>
+      </h1>
+      <p class="subtitle">Consultez et téléchargez vos ordonnances médicales</p>
+    </div>
+  </div>
+
+  <!-- Filtres -->
+  <mat-card class="filters-card">
+    <mat-card-content>
+      <form [formGroup]="filterForm" class="filters-form">
+        <!-- Recherche -->
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Rechercher</mat-label>
+          <input 
+            matInput 
+            formControlName="search" 
+            placeholder="Médecin, médicament, numéro...">
+          <mat-icon matPrefix>search</mat-icon>
+        </mat-form-field>
+
+        <!-- Filtre par date -->
+        <mat-form-field appearance="outline" class="date-field">
+          <mat-label>Date début</mat-label>
+          <input matInput [matDatepicker]="pickerDebut" formControlName="dateDebut">
+          <mat-icon matPrefix>event</mat-icon>
+          <mat-datepicker-toggle matSuffix [for]="pickerDebut"></mat-datepicker-toggle>
+          <mat-datepicker #pickerDebut></mat-datepicker>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="date-field">
+          <mat-label>Date fin</mat-label>
+          <input matInput [matDatepicker]="pickerFin" formControlName="dateFin">
+          <mat-icon matPrefix>event</mat-icon>
+          <mat-datepicker-toggle matSuffix [for]="pickerFin"></mat-datepicker-toggle>
+          <mat-datepicker #pickerFin></mat-datepicker>
+        </mat-form-field>
+
+        <!-- Filtre par médecin -->
+        <mat-form-field appearance="outline" class="medecin-field">
+          <mat-label>Médecin</mat-label>
+          <mat-select formControlName="medecin">
+            <mat-option value="">Tous les médecins</mat-option>
+            <mat-option *ngFor="let medecin of medecins" [value]="medecin">
+              {{ medecin }}
+            </mat-option>
+          </mat-select>
+          <mat-icon matPrefix>person</mat-icon>
+        </mat-form-field>
+
+        <!-- Bouton réinitialiser -->
+        <button 
+          mat-stroked-button 
+          type="button" 
+          (click)="clearFilters()"
+          class="clear-btn">
+          <mat-icon>clear</mat-icon>
+          Réinitialiser
+        </button>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="loading-container">
+    <mat-spinner diameter="60"></mat-spinner>
+    <p>Chargement des ordonnances...</p>
+  </div>
+
+  <!-- Liste des ordonnances -->
+  <div *ngIf="!isLoading && ordonnances.length > 0" class="ordonnances-list">
+    <mat-card *ngFor="let ordonnance of ordonnances" class="ordonnance-card">
+      <mat-card-header>
+        <div class="card-header-content">
+          <div class="header-left">
+            <mat-icon class="ordonnance-icon">medication</mat-icon>
+            <div>
+              <mat-card-title>Ordonnance du {{ ordonnance.date }}</mat-card-title>
+              <mat-card-subtitle>
+                Dr. {{ ordonnance.medecin.prenom }} {{ ordonnance.medecin.nom }} — {{ ordonnance.medecin.specialite }}
+              </mat-card-subtitle>
+            </div>
+          </div>
+          <mat-chip [ngClass]="getStatutClass(ordonnance.statut)">
+            {{ ordonnance.statut }}
+          </mat-chip>
+        </div>
+      </mat-card-header>
+
+      <mat-card-content>
+        <!-- Numéro ordonnance -->
+        <div class="ordonnance-number">
+          <mat-icon>fingerprint</mat-icon>
+          <span>N° {{ ordonnance.numeroOrdonnance }}</span>
+        </div>
+
+        <!-- Médicaments -->
+        <div class="medicaments-section">
+          <h4>Médicaments prescrits :</h4>
+          <mat-chip-set class="medicaments-chips">
+            <mat-chip *ngFor="let medicament of ordonnance.medicaments">
+              <mat-icon>pill</mat-icon>
+              {{ medicament.nom }}
+            </mat-chip>
+          </mat-chip-set>
+        </div>
+
+        <!-- Description -->
+        <div class="description-section" *ngIf="ordonnance.notes">
+          <p [class.truncated]="!isExpanded(ordonnance.id)">
+            {{ ordonnance.notes }}
+          </p>
+          <button 
+            mat-button 
+            color="primary" 
+            (click)="toggleExpand(ordonnance.id)"
+            *ngIf="ordonnance.notes.length > 100">
+            {{ isExpanded(ordonnance.id) ? 'Lire moins' : 'Lire plus' }}
+            <mat-icon>{{ isExpanded(ordonnance.id) ? 'expand_less' : 'expand_more' }}</mat-icon>
+          </button>
+        </div>
+
+        <!-- Validité -->
+        <div class="validite-info">
+          <mat-icon>schedule</mat-icon>
+          <span>Valide jusqu'au {{ ordonnance.validiteJusquau }}</span>
+        </div>
+      </mat-card-content>
+
+      <mat-card-actions>
+        <button mat-stroked-button (click)="downloadPDF(ordonnance, $event)">
+          <mat-icon>download</mat-icon>
+          Télécharger PDF
+        </button>
+        <button mat-raised-button color="primary" (click)="viewDetails(ordonnance)">
+          <mat-icon>visibility</mat-icon>
+          Voir détails
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+
+  <!-- Empty state -->
+  <div *ngIf="!isLoading && ordonnances.length === 0" class="empty-state">
+    <mat-icon>inbox</mat-icon>
+    <h3>Aucune ordonnance trouvée</h3>
+    <p *ngIf="filterForm.get('search')?.value || filterForm.get('medecin')?.value">
+      Essayez de modifier vos critères de recherche
+    </p>
+    <p *ngIf="!filterForm.get('search')?.value && !filterForm.get('medecin')?.value">
+      Vous n'avez pas encore d'ordonnance enregistrée
+    </p>
+    <button mat-raised-button color="primary" (click)="clearFilters()" *ngIf="filterForm.get('search')?.value || filterForm.get('medecin')?.value">
+      <mat-icon>clear</mat-icon>
+      Réinitialiser les filtres
+    </button>
+  </div>
+
+  <!-- Pagination -->
+  <mat-paginator
+    *ngIf="!isLoading && ordonnances.length > 0"
+    [length]="totalOrdonnances"
+    [pageSize]="pageSize"
+    [pageIndex]="pageIndex"
+    [pageSizeOptions]="[5, 10, 25, 50]"
+    (page)="onPageChange($event)"
+    showFirstLastButtons
+    aria-label="Sélectionner la page des ordonnances">
+  </mat-paginator>
+</div>

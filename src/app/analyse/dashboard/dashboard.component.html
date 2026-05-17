@@ -1,0 +1,247 @@
+<div class="dashboard-container" *ngIf="!isLoading && dashboardData">
+  <!-- En-tête de bienvenue -->
+  <div class="welcome-header">
+    <div class="welcome-content">
+      <h1>
+        Bonjour, {{ dashboardData.personnel.nom }} 👋
+      </h1>
+      <p class="centre-name">
+        <mat-icon>business</mat-icon>
+        Centre : {{ dashboardData.personnel.centreName }}
+      </p>
+      <p class="date-time">
+        {{ currentDate | date:'EEEE d MMMM y':'':'fr' }} • {{ currentDate | date:'HH:mm' }}
+      </p>
+    </div>
+  </div>
+
+  <!-- Cartes statistiques -->
+  <div class="stats-grid">
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <div class="stat-icon" style="background-color: rgba(39, 174, 143, 0.1);">
+          <mat-icon style="color: #27AE8F;">science</mat-icon>
+        </div>
+        <div class="stat-info">
+          <h3>{{ dashboardData.stats.analysesAujourdhui }}</h3>
+          <p>Analyses ajoutées aujourd'hui</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <div class="stat-icon" style="background-color: rgba(26, 111, 191, 0.1);">
+          <mat-icon style="color: #1A6FBF;">image</mat-icon>
+        </div>
+        <div class="stat-info">
+          <h3>{{ dashboardData.stats.imagesCeMois }}</h3>
+          <p>Images ajoutées ce mois</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card pulse-card" *ngIf="dashboardData.stats.demandesEnAttente > 0">
+      <mat-card-content>
+        <div class="stat-icon" style="background-color: rgba(217, 79, 61, 0.1);">
+          <mat-icon style="color: #D94F3D;">pending_actions</mat-icon>
+        </div>
+        <div class="stat-info">
+          <h3>{{ dashboardData.stats.demandesEnAttente }}</h3>
+          <p>Demandes en attente</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card" *ngIf="dashboardData.stats.demandesEnAttente === 0">
+      <mat-card-content>
+        <div class="stat-icon" style="background-color: rgba(217, 79, 61, 0.1);">
+          <mat-icon style="color: #D94F3D;">pending_actions</mat-icon>
+        </div>
+        <div class="stat-info">
+          <h3>{{ dashboardData.stats.demandesEnAttente }}</h3>
+          <p>Demandes en attente</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <div class="stat-icon" style="background-color: rgba(232, 168, 56, 0.1);">
+          <mat-icon style="color: #E8A838;">analytics</mat-icon>
+        </div>
+        <div class="stat-info">
+          <h3>{{ dashboardData.stats.totalAnalyses }}</h3>
+          <p>Total analyses système</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Demandes en attente (prioritaire) -->
+  <mat-card class="demandes-card" *ngIf="dashboardData.demandesEnAttente.length > 0">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon [matBadge]="dashboardData.demandesEnAttente.length" matBadgeColor="warn">
+          priority_high
+        </mat-icon>
+        Demandes en attente de traitement
+      </mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+      <mat-list class="demandes-list">
+        <mat-list-item *ngFor="let demande of dashboardData.demandesEnAttente" [ngClass]="getUrgenceClass(demande.urgence)">
+          <div class="demande-urgence">
+            <mat-icon [ngClass]="getUrgenceClass(demande.urgence)">
+              {{ getUrgenceIcon(demande.urgence) }}
+            </mat-icon>
+          </div>
+          <div class="demande-content">
+            <div matListItemTitle class="demande-patient">
+              <strong>{{ demande.patient }}</strong>
+              <mat-chip class="urgence-chip" [ngClass]="getUrgenceClass(demande.urgence)">
+                {{ demande.urgence }}
+              </mat-chip>
+            </div>
+            <div matListItemLine class="demande-details">
+              {{ demande.type }} • Demandé par {{ demande.medecin }} • {{ demande.date }}
+            </div>
+          </div>
+          <button 
+            mat-raised-button 
+            color="primary" 
+            class="traiter-btn">
+            <mat-icon>check_circle</mat-icon>
+            Traiter
+          </button>
+        </mat-list-item>
+      </mat-list>
+    </mat-card-content>
+
+    <mat-card-actions>
+      <button mat-button color="primary" [routerLink]="['/analyse/en-attente']">
+        Voir toutes les demandes
+        <mat-icon>arrow_forward</mat-icon>
+      </button>
+    </mat-card-actions>
+  </mat-card>
+
+  <!-- Message si aucune demande -->
+  <mat-card class="empty-demandes-card" *ngIf="dashboardData.demandesEnAttente.length === 0">
+    <mat-card-content>
+      <div class="empty-state">
+        <mat-icon>check_circle</mat-icon>
+        <h3>Aucune demande en attente</h3>
+        <p>Toutes les demandes ont été traitées</p>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Dernières analyses ajoutées -->
+  <mat-card class="analyses-card">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>history</mat-icon>
+        Dernières analyses ajoutées
+      </mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+      <table mat-table [dataSource]="dashboardData.dernieresAnalyses" class="analyses-table">
+        <!-- Colonne Patient -->
+        <ng-container matColumnDef="patient">
+          <th mat-header-cell *matHeaderCellDef>Patient</th>
+          <td mat-cell *matCellDef="let row">{{ row.patient }}</td>
+        </ng-container>
+
+        <!-- Colonne Type -->
+        <ng-container matColumnDef="type">
+          <th mat-header-cell *matHeaderCellDef>Type</th>
+          <td mat-cell *matCellDef="let row">{{ row.type }}</td>
+        </ng-container>
+
+        <!-- Colonne Date -->
+        <ng-container matColumnDef="date">
+          <th mat-header-cell *matHeaderCellDef>Date</th>
+          <td mat-cell *matCellDef="let row">{{ row.date }}</td>
+        </ng-container>
+
+        <!-- Colonne Résultat -->
+        <ng-container matColumnDef="resultat">
+          <th mat-header-cell *matHeaderCellDef>Résultat</th>
+          <td mat-cell *matCellDef="let row">
+            <mat-chip [ngClass]="'statut-' + row.statut.toLowerCase().replace(' ', '-')">
+              {{ row.statut }}
+            </mat-chip>
+          </td>
+        </ng-container>
+
+        <!-- Colonne Actions -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let row">
+            <button mat-icon-button color="primary" matTooltip="Voir l'analyse">
+              <mat-icon>visibility</mat-icon>
+            </button>
+            <button mat-icon-button matTooltip="Modifier">
+              <mat-icon>edit</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Actions rapides -->
+  <div class="quick-actions">
+    <h2>Actions rapides</h2>
+    <div class="actions-grid">
+      <button 
+        mat-raised-button 
+        color="primary" 
+        [routerLink]="['/analyse/ajouter-analyse']"
+        class="action-btn">
+        <mat-icon>add_circle</mat-icon>
+        Ajouter une analyse
+      </button>
+
+      <button 
+        mat-raised-button 
+        color="accent" 
+        [routerLink]="['/analyse/ajouter-image']"
+        class="action-btn">
+        <mat-icon>add_photo_alternate</mat-icon>
+        Ajouter une image
+      </button>
+
+      <button 
+        mat-stroked-button 
+        [routerLink]="['/analyse/patients']"
+        class="action-btn">
+        <mat-icon>search</mat-icon>
+        Rechercher un patient
+      </button>
+
+      <button 
+        mat-stroked-button 
+        [routerLink]="['/analyse/en-attente']"
+        [matBadge]="dashboardData.stats.demandesEnAttente"
+        [matBadgeHidden]="dashboardData.stats.demandesEnAttente === 0"
+        matBadgeColor="warn"
+        class="action-btn">
+        <mat-icon>pending_actions</mat-icon>
+        Demandes en attente
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Loading state -->
+<div class="loading-container" *ngIf="isLoading">
+  <mat-spinner diameter="60"></mat-spinner>
+  <p>Chargement du tableau de bord...</p>
+</div>

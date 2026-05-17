@@ -1,0 +1,283 @@
+<div class="profil-container">
+  <!-- En-tête -->
+  <div class="page-header">
+    <div class="header-title">
+      <h1>
+        <mat-icon>person</mat-icon>
+        Mon Profil
+      </h1>
+      <p class="subtitle">Gérez vos informations personnelles et votre sécurité</p>
+    </div>
+  </div>
+
+  <!-- Grille principale -->
+  <div class="profil-grid">
+    <!-- Section 1 : Informations personnelles -->
+    <mat-card class="info-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>badge</mat-icon>
+          Mes informations personnelles
+        </mat-card-title>
+      </mat-card-header>
+
+      <mat-card-content>
+        <form [formGroup]="profilForm" class="profil-form">
+          <!-- Prénom (lecture seule) -->
+          <mat-form-field appearance="outline">
+            <mat-label>Prénom</mat-label>
+            <input matInput formControlName="prenom" readonly>
+            <mat-icon matPrefix>person_outline</mat-icon>
+          </mat-form-field>
+
+          <!-- Nom (lecture seule) -->
+          <mat-form-field appearance="outline">
+            <mat-label>Nom</mat-label>
+            <input matInput formControlName="nom" readonly>
+            <mat-icon matPrefix>person_outline</mat-icon>
+          </mat-form-field>
+
+          <!-- Date de naissance (lecture seule) -->
+          <mat-form-field appearance="outline">
+            <mat-label>Date de naissance</mat-label>
+            <input matInput formControlName="dateNaissance" readonly>
+            <mat-icon matPrefix>cake</mat-icon>
+          </mat-form-field>
+
+          <!-- Adresse -->
+          <mat-form-field appearance="outline">
+            <mat-label>Adresse</mat-label>
+            <input matInput formControlName="adresse">
+            <mat-icon matPrefix>home</mat-icon>
+            <mat-error *ngIf="profilForm.get('adresse')?.hasError('required')">
+              L'adresse est requise
+            </mat-error>
+          </mat-form-field>
+
+          <!-- Téléphone -->
+          <mat-form-field appearance="outline">
+            <mat-label>Téléphone</mat-label>
+            <input matInput formControlName="telephone" placeholder="0612345678">
+            <mat-icon matPrefix>phone</mat-icon>
+            <mat-error *ngIf="profilForm.get('telephone')?.hasError('required')">
+              Le téléphone est requis
+            </mat-error>
+            <mat-error *ngIf="profilForm.get('telephone')?.hasError('pattern')">
+              Format invalide (10 chiffres)
+            </mat-error>
+          </mat-form-field>
+
+          <!-- Email -->
+          <mat-form-field appearance="outline">
+            <mat-label>Email</mat-label>
+            <input matInput type="email" formControlName="email">
+            <mat-icon matPrefix>email</mat-icon>
+            <mat-error *ngIf="profilForm.get('email')?.hasError('required')">
+              L'email est requis
+            </mat-error>
+            <mat-error *ngIf="profilForm.get('email')?.hasError('email')">
+              Format d'email invalide
+            </mat-error>
+          </mat-form-field>
+        </form>
+      </mat-card-content>
+
+      <mat-card-actions>
+        <ng-container *ngIf="!isEditingProfil">
+          <button mat-raised-button color="primary" (click)="enableEdit()">
+            <mat-icon>edit</mat-icon>
+            Modifier
+          </button>
+        </ng-container>
+
+        <ng-container *ngIf="isEditingProfil">
+          <button 
+            mat-raised-button 
+            color="primary" 
+            (click)="saveProfil()"
+            [disabled]="isLoadingProfil || profilForm.invalid">
+            <mat-spinner *ngIf="isLoadingProfil" diameter="20"></mat-spinner>
+            <mat-icon *ngIf="!isLoadingProfil">save</mat-icon>
+            Sauvegarder
+          </button>
+          <button 
+            mat-stroked-button 
+            (click)="cancelEdit()"
+            [disabled]="isLoadingProfil">
+            <mat-icon>close</mat-icon>
+            Annuler
+          </button>
+        </ng-container>
+      </mat-card-actions>
+    </mat-card>
+
+    <!-- Section 2 : Sécurité du compte -->
+    <mat-card class="security-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>lock</mat-icon>
+          Sécurité du compte
+        </mat-card-title>
+      </mat-card-header>
+
+      <mat-card-content>
+        <form [formGroup]="passwordForm" class="password-form">
+          <!-- Mot de passe actuel -->
+          <mat-form-field appearance="outline">
+            <mat-label>Mot de passe actuel</mat-label>
+            <input 
+              matInput 
+              [type]="hideCurrentPassword ? 'password' : 'text'"
+              formControlName="currentPassword">
+            <mat-icon matPrefix>lock_outline</mat-icon>
+            <button 
+              mat-icon-button 
+              matSuffix 
+              type="button"
+              (click)="hideCurrentPassword = !hideCurrentPassword"
+              [attr.aria-label]="'Afficher le mot de passe'"
+              [attr.aria-pressed]="!hideCurrentPassword">
+              <mat-icon>{{hideCurrentPassword ? 'visibility_off' : 'visibility'}}</mat-icon>
+            </button>
+            <mat-error *ngIf="passwordForm.get('currentPassword')?.hasError('required')">
+              Le mot de passe actuel est requis
+            </mat-error>
+          </mat-form-field>
+
+          <!-- Nouveau mot de passe -->
+          <mat-form-field appearance="outline">
+            <mat-label>Nouveau mot de passe</mat-label>
+            <input 
+              matInput 
+              [type]="hideNewPassword ? 'password' : 'text'"
+              formControlName="newPassword">
+            <mat-icon matPrefix>vpn_key</mat-icon>
+            <button 
+              mat-icon-button 
+              matSuffix 
+              type="button"
+              (click)="hideNewPassword = !hideNewPassword"
+              [attr.aria-label]="'Afficher le mot de passe'"
+              [attr.aria-pressed]="!hideNewPassword">
+              <mat-icon>{{hideNewPassword ? 'visibility_off' : 'visibility'}}</mat-icon>
+            </button>
+            <mat-error *ngIf="passwordForm.get('newPassword')?.hasError('required')">
+              Le nouveau mot de passe est requis
+            </mat-error>
+            <mat-error *ngIf="passwordForm.get('newPassword')?.hasError('minlength')">
+              Minimum 8 caractères
+            </mat-error>
+            <mat-error *ngIf="passwordForm.get('newPassword')?.hasError('weakPassword')">
+              Doit contenir majuscule, minuscule, chiffre et caractère spécial
+            </mat-error>
+          </mat-form-field>
+
+          <!-- Indicateur de force -->
+          <div class="password-strength" *ngIf="passwordForm.get('newPassword')?.value">
+            <div class="strength-label">Force du mot de passe :</div>
+            <div class="strength-bar">
+              <div 
+                class="strength-fill" 
+                [ngClass]="getPasswordStrengthClass()">
+              </div>
+            </div>
+            <div class="strength-text" [ngClass]="getPasswordStrengthClass()">
+              {{ getPasswordStrengthText() }}
+            </div>
+          </div>
+
+          <!-- Confirmer nouveau mot de passe -->
+          <mat-form-field appearance="outline">
+            <mat-label>Confirmer le nouveau mot de passe</mat-label>
+            <input 
+              matInput 
+              [type]="hideConfirmPassword ? 'password' : 'text'"
+              formControlName="confirmPassword">
+            <mat-icon matPrefix>vpn_key</mat-icon>
+            <button 
+              mat-icon-button 
+              matSuffix 
+              type="button"
+              (click)="hideConfirmPassword = !hideConfirmPassword"
+              [attr.aria-label]="'Afficher le mot de passe'"
+              [attr.aria-pressed]="!hideConfirmPassword">
+              <mat-icon>{{hideConfirmPassword ? 'visibility_off' : 'visibility'}}</mat-icon>
+            </button>
+            <mat-error *ngIf="passwordForm.get('confirmPassword')?.hasError('required')">
+              La confirmation est requise
+            </mat-error>
+            <mat-error *ngIf="passwordForm.hasError('passwordMismatch') && passwordForm.get('confirmPassword')?.touched">
+              Les mots de passe ne correspondent pas
+            </mat-error>
+          </mat-form-field>
+        </form>
+      </mat-card-content>
+
+      <mat-card-actions>
+        <button 
+          mat-raised-button 
+          color="accent" 
+          (click)="updatePassword()"
+          [disabled]="isLoadingPassword || passwordForm.invalid">
+          <mat-spinner *ngIf="isLoadingPassword" diameter="20"></mat-spinner>
+          <mat-icon *ngIf="!isLoadingPassword">lock_reset</mat-icon>
+          Mettre à jour le mot de passe
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+
+  <!-- Section 3 : QR Code -->
+  <mat-card class="qrcode-card">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>qr_code_2</mat-icon>
+        Mon QR Code Patient
+      </mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+      <div class="qrcode-content">
+        <div class="qrcode-display">
+          <img 
+            [src]="qrCodeData" 
+            alt="QR Code Patient"
+            class="qrcode-image"
+            *ngIf="qrCodeData">
+          <div class="qrcode-placeholder" *ngIf="!qrCodeData">
+            <mat-icon>qr_code_2</mat-icon>
+          </div>
+        </div>
+        <div class="qrcode-info">
+          <h3>Accès rapide à votre dossier</h3>
+          <p>
+            Présentez ce QR code à votre médecin ou centre d'analyse pour un accès 
+            rapide et sécurisé à votre dossier médical électronique.
+          </p>
+          <ul>
+            <li>
+              <mat-icon>check_circle</mat-icon>
+              Identification instantanée
+            </li>
+            <li>
+              <mat-icon>check_circle</mat-icon>
+              Sécurisé et confidentiel
+            </li>
+            <li>
+              <mat-icon>check_circle</mat-icon>
+              Valable à vie
+            </li>
+          </ul>
+          <button 
+            mat-raised-button 
+            color="primary" 
+            (click)="downloadQRCode()"
+            [disabled]="!qrCodeData">
+            <mat-icon>download</mat-icon>
+            Télécharger mon QR Code
+          </button>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

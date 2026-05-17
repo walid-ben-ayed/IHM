@@ -1,0 +1,377 @@
+<div class="dme-container">
+  <!-- Loading state -->
+  <div *ngIf="isLoading" class="loading-container">
+    <mat-spinner diameter="60"></mat-spinner>
+    <p>Chargement de votre dossier médical...</p>
+  </div>
+
+  <!-- Dossier content -->
+  <div *ngIf="!isLoading && dossier" class="dme-content">
+    
+    <!-- En-tête -->
+    <div class="dme-header">
+      <div class="header-content">
+        <div class="header-left">
+          <h1 class="page-title">
+            <mat-icon>folder_shared</mat-icon>
+            Mon Dossier Médical
+          </h1>
+          <p class="last-update">
+            <mat-icon>update</mat-icon>
+            Dernière mise à jour : {{ dossier.derniereMAJ }}
+          </p>
+        </div>
+        
+        <button 
+          mat-raised-button 
+          color="primary" 
+          (click)="exportPDF()"
+          [disabled]="isExporting"
+          class="export-btn">
+          <mat-spinner *ngIf="isExporting" diameter="20" color="accent"></mat-spinner>
+          <mat-icon *ngIf="!isExporting">download</mat-icon>
+          <span *ngIf="!isExporting">Télécharger le dossier complet (PDF)</span>
+        </button>
+      </div>
+
+      <!-- Carte identité patient -->
+      <mat-card class="identity-card">
+        <mat-card-content>
+          <div class="identity-content">
+            <div class="identity-info">
+              <div class="info-row">
+                <span class="label">Nom complet :</span>
+                <span class="value">{{ dossier.patient.prenom }} {{ dossier.patient.nom }}</span>
+              </div>
+              <div class="info-row">
+                <span class="label">Date de naissance :</span>
+                <span class="value">{{ dossier.patient.dateNaissance }}</span>
+              </div>
+              <div class="info-row">
+                <span class="label">N° Patient :</span>
+                <span class="value patient-id">{{ dossier.patient.id }}</span>
+              </div>
+            </div>
+            <div class="qr-mini">
+              <img [src]="dossier.patient.qrCode" alt="QR Code patient">
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Onglets -->
+    <mat-tab-group 
+      [(selectedIndex)]="selectedTabIndex"
+      class="dme-tabs"
+      aria-label="Sections du dossier médical"
+      animationDuration="300ms">
+      
+      <!-- Onglet 1: Informations personnelles -->
+      <mat-tab label="Informations personnelles">
+        <ng-template matTabContent>
+          <div class="tab-content">
+            <mat-card class="info-section">
+              <mat-card-header>
+                <mat-card-title>
+                  <mat-icon>person</mat-icon>
+                  Mes informations
+                </mat-card-title>
+                <button mat-raised-button color="accent" (click)="openEditDialog()" class="edit-btn">
+                  <mat-icon>edit</mat-icon>
+                  Modifier mes informations
+                </button>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="info-grid">
+                  <div class="info-item">
+                    <mat-icon>badge</mat-icon>
+                    <div>
+                      <span class="label">Nom</span>
+                      <span class="value">{{ dossier.patient.nom }}</span>
+                    </div>
+                  </div>
+                  <div class="info-item">
+                    <mat-icon>person</mat-icon>
+                    <div>
+                      <span class="label">Prénom</span>
+                      <span class="value">{{ dossier.patient.prenom }}</span>
+                    </div>
+                  </div>
+                  <div class="info-item">
+                    <mat-icon>cake</mat-icon>
+                    <div>
+                      <span class="label">Date de naissance</span>
+                      <span class="value">{{ dossier.patient.dateNaissance }}</span>
+                    </div>
+                  </div>
+                  <div class="info-item">
+                    <mat-icon>home</mat-icon>
+                    <div>
+                      <span class="label">Adresse</span>
+                      <span class="value">{{ dossier.patient.adresse }}</span>
+                    </div>
+                  </div>
+                  <div class="info-item">
+                    <mat-icon>phone</mat-icon>
+                    <div>
+                      <span class="label">Téléphone</span>
+                      <span class="value">{{ dossier.patient.telephone }}</span>
+                    </div>
+                  </div>
+                  <div class="info-item">
+                    <mat-icon>email</mat-icon>
+                    <div>
+                      <span class="label">Email</span>
+                      <span class="value">{{ dossier.patient.email }}</span>
+                    </div>
+                  </div>
+                </div>
+              </mat-card-content>
+            </mat-card>
+
+            <!-- Médecin traitant -->
+            <mat-card class="info-section" *ngIf="dossier.medecinTraitant">
+              <mat-card-header>
+                <mat-card-title>
+                  <mat-icon>local_hospital</mat-icon>
+                  Médecin traitant
+                </mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="medecin-card">
+                  <div class="medecin-avatar">
+                    <mat-icon>person</mat-icon>
+                  </div>
+                  <div class="medecin-info">
+                    <h3>Dr. {{ dossier.medecinTraitant.prenom }} {{ dossier.medecinTraitant.nom }}</h3>
+                    <p class="specialite">{{ dossier.medecinTraitant.specialite }}</p>
+                    <div class="contact-info">
+                      <span><mat-icon>phone</mat-icon> {{ dossier.medecinTraitant.telephone }}</span>
+                      <span><mat-icon>email</mat-icon> {{ dossier.medecinTraitant.email }}</span>
+                    </div>
+                  </div>
+                </div>
+              </mat-card-content>
+            </mat-card>
+          </div>
+        </ng-template>
+      </mat-tab>
+
+      <!-- Onglet 2: Ordonnances -->
+      <mat-tab label="Ordonnances">
+        <ng-template matTabContent>
+          <div class="tab-content">
+            <div *ngIf="dossier.ordonnances.length > 0" class="ordonnances-list">
+              <mat-card *ngFor="let ordonnance of dossier.ordonnances" class="ordonnance-card">
+                <mat-card-header>
+                  <div class="ordonnance-header">
+                    <div>
+                      <mat-card-title>Ordonnance {{ ordonnance.id }}</mat-card-title>
+                      <mat-card-subtitle>
+                        {{ ordonnance.date }} • Dr. {{ ordonnance.medecin.prenom }} {{ ordonnance.medecin.nom }}
+                      </mat-card-subtitle>
+                    </div>
+                    <mat-chip [ngClass]="getStatutClass(ordonnance.statut)">
+                      {{ ordonnance.statut }}
+                    </mat-chip>
+                  </div>
+                </mat-card-header>
+                <mat-card-content>
+                  <div class="medicaments-list">
+                    <h4>Médicaments prescrits :</h4>
+                    <div *ngFor="let med of ordonnance.medicaments" class="medicament-item">
+                      <mat-icon>medication</mat-icon>
+                      <div class="medicament-details">
+                        <strong>{{ med.nom }}</strong> - {{ med.dosage }}
+                        <p>{{ med.frequence }} pendant {{ med.duree }}</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="ordonnance-footer">
+                    <p *ngIf="ordonnance.notes" class="notes">
+                      <mat-icon>info</mat-icon>
+                      {{ ordonnance.notes }}
+                    </p>
+                    <p class="validite">Valide jusqu'au : {{ ordonnance.validiteJusquau }}</p>
+                  </div>
+                </mat-card-content>
+              </mat-card>
+            </div>
+
+            <div *ngIf="dossier.ordonnances.length === 0" class="empty-state">
+              <mat-icon>inbox</mat-icon>
+              <h3>Aucune ordonnance</h3>
+              <p>Vous n'avez pas encore d'ordonnance enregistrée</p>
+            </div>
+          </div>
+        </ng-template>
+      </mat-tab>
+
+      <!-- Onglet 3: Analyses médicales -->
+      <mat-tab label="Analyses médicales">
+        <ng-template matTabContent>
+          <div class="tab-content">
+            <div *ngIf="dossier.analyses.length > 0" class="analyses-list">
+              <mat-card *ngFor="let analyse of dossier.analyses" class="analyse-card">
+                <mat-card-header>
+                  <mat-card-title>
+                    <mat-icon>science</mat-icon>
+                    {{ analyse.type }}
+                  </mat-card-title>
+                  <mat-card-subtitle>
+                    {{ analyse.date }} • {{ analyse.laboratoire }}
+                  </mat-card-subtitle>
+                </mat-card-header>
+                <mat-card-content>
+                  <p class="prescripteur">Prescrit par : {{ analyse.prescripteur }}</p>
+                  
+                  <div class="resultats-table">
+                    <table mat-table [dataSource]="analyse.resultats">
+                      <ng-container matColumnDef="parametre">
+                        <th mat-header-cell *matHeaderCellDef>Paramètre</th>
+                        <td mat-cell *matCellDef="let result">{{ result.parametre }}</td>
+                      </ng-container>
+
+                      <ng-container matColumnDef="valeur">
+                        <th mat-header-cell *matHeaderCellDef>Valeur</th>
+                        <td mat-cell *matCellDef="let result">
+                          <strong>{{ result.valeur }} {{ result.unite }}</strong>
+                        </td>
+                      </ng-container>
+
+                      <ng-container matColumnDef="valeurReference">
+                        <th mat-header-cell *matHeaderCellDef>Valeur de référence</th>
+                        <td mat-cell *matCellDef="let result">{{ result.valeurReference }}</td>
+                      </ng-container>
+
+                      <ng-container matColumnDef="statut">
+                        <th mat-header-cell *matHeaderCellDef>Statut</th>
+                        <td mat-cell *matCellDef="let result">
+                          <mat-chip [ngClass]="getStatutClass(result.statut)">
+                            {{ result.statut }}
+                          </mat-chip>
+                        </td>
+                      </ng-container>
+
+                      <tr mat-header-row *matHeaderRowDef="analysesColumns"></tr>
+                      <tr mat-row *matRowDef="let row; columns: analysesColumns;"></tr>
+                    </table>
+                  </div>
+
+                  <p *ngIf="analyse.commentaire" class="commentaire">
+                    <mat-icon>comment</mat-icon>
+                    <strong>Commentaire :</strong> {{ analyse.commentaire }}
+                  </p>
+                </mat-card-content>
+              </mat-card>
+            </div>
+
+            <div *ngIf="dossier.analyses.length === 0" class="empty-state">
+              <mat-icon>inbox</mat-icon>
+              <h3>Aucune analyse</h3>
+              <p>Vous n'avez pas encore d'analyse médicale enregistrée</p>
+            </div>
+          </div>
+        </ng-template>
+      </mat-tab>
+
+      <!-- Onglet 4: Images médicales -->
+      <mat-tab label="Images médicales">
+        <ng-template matTabContent>
+          <div class="tab-content">
+            <div *ngIf="dossier.images.length > 0" class="images-grid">
+              <mat-card *ngFor="let image of dossier.images" class="image-card">
+                <img mat-card-image [src]="image.thumbnail" [alt]="image.description" (click)="viewImage(image)">
+                <mat-card-content>
+                  <h3>{{ image.type }} - {{ image.partie }}</h3>
+                  <p class="image-date">{{ image.date }}</p>
+                  <p class="image-medecin">
+                    <mat-icon>person</mat-icon>
+                    {{ image.medecin }}
+                  </p>
+                  <p class="image-centre">
+                    <mat-icon>location_on</mat-icon>
+                    {{ image.centre }}
+                  </p>
+                  <p class="image-description">{{ image.description }}</p>
+                  <p *ngIf="image.compteRendu" class="compte-rendu">
+                    <strong>Compte-rendu :</strong> {{ image.compteRendu }}
+                  </p>
+                </mat-card-content>
+                <mat-card-actions>
+                  <button mat-button color="primary" (click)="viewImage(image)">
+                    <mat-icon>visibility</mat-icon>
+                    Voir l'image
+                  </button>
+                </mat-card-actions>
+              </mat-card>
+            </div>
+
+            <div *ngIf="dossier.images.length === 0" class="empty-state">
+              <mat-icon>inbox</mat-icon>
+              <h3>Aucune image médicale</h3>
+              <p>Vous n'avez pas encore d'image médicale enregistrée</p>
+            </div>
+          </div>
+        </ng-template>
+      </mat-tab>
+
+      <!-- Onglet 5: Historique des consultations -->
+      <mat-tab label="Historique">
+        <ng-template matTabContent>
+          <div class="tab-content">
+            <div *ngIf="dossier.consultations.length > 0" class="timeline">
+              <div *ngFor="let consultation of dossier.consultations; let last = last" 
+                   class="timeline-item"
+                   [class.last]="last">
+                <div class="timeline-marker" [ngClass]="getConsultationColor(consultation.type)">
+                  <mat-icon>{{ getConsultationIcon(consultation.type) }}</mat-icon>
+                </div>
+                <mat-card class="consultation-card">
+                  <mat-card-header>
+                    <mat-card-title>{{ consultation.motif }}</mat-card-title>
+                    <mat-card-subtitle>
+                      {{ consultation.date }} • Dr. {{ consultation.medecin.prenom }} {{ consultation.medecin.nom }} ({{ consultation.medecin.specialite }})
+                    </mat-card-subtitle>
+                  </mat-card-header>
+                  <mat-card-content>
+                    <p *ngIf="consultation.diagnostic" class="diagnostic">
+                      <strong>Diagnostic :</strong> {{ consultation.diagnostic }}
+                    </p>
+                    <p class="notes">{{ consultation.notes }}</p>
+                    <div *ngIf="consultation.prescriptions && consultation.prescriptions.length > 0" class="prescriptions">
+                      <strong>Prescriptions :</strong>
+                      <mat-chip-set>
+                        <mat-chip *ngFor="let prescId of consultation.prescriptions">
+                          {{ prescId }}
+                        </mat-chip>
+                      </mat-chip-set>
+                    </div>
+                  </mat-card-content>
+                </mat-card>
+              </div>
+            </div>
+
+            <div *ngIf="dossier.consultations.length === 0" class="empty-state">
+              <mat-icon>inbox</mat-icon>
+              <h3>Aucune consultation</h3>
+              <p>Votre historique de consultations est vide</p>
+            </div>
+          </div>
+        </ng-template>
+      </mat-tab>
+    </mat-tab-group>
+  </div>
+
+  <!-- Empty state global -->
+  <div *ngIf="!isLoading && !dossier" class="empty-state-global">
+    <mat-icon>folder_off</mat-icon>
+    <h2>Dossier médical non disponible</h2>
+    <p>Contactez votre médecin pour créer votre dossier médical électronique</p>
+    <button mat-raised-button color="primary">
+      <mat-icon>contact_support</mat-icon>
+      Contacter le support
+    </button>
+  </div>
+</div>

@@ -1,0 +1,381 @@
+:host {
+  --primary: #1A6FBF;
+  --secondary: #27AE8F;
+  --danger: #D94F3D;
+  --warning: #E8A838;
+  --neutral-100: #F4F6FA;
+  --neutral-200: #E2E8F0;
+  --neutral-600: #4A5568;
+  --neutral-900: #1A202C;
+  --white: #FFFFFF;
+  --shadow: 0 4px 16px rgba(26, 111, 191, 0.10);
+}
+
+.ordonnances-container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* En-tête */
+.page-header {
+  margin-bottom: 2rem;
+}
+
+.header-title h1 {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--neutral-900);
+  margin: 0 0 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.header-title h1 mat-icon {
+  color: var(--primary);
+  font-size: 2rem;
+  width: 2rem;
+  height: 2rem;
+}
+
+.badge {
+  position: relative;
+}
+
+.subtitle {
+  font-family: 'Nunito', sans-serif;
+  font-size: 1rem;
+  color: var(--neutral-600);
+  margin: 0;
+}
+
+/* Filtres */
+.filters-card {
+  margin-bottom: 2rem;
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+
+.filters-form {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1.5fr auto;
+  gap: 1rem;
+  align-items: start;
+}
+
+::ng-deep .filters-form .mat-mdc-form-field {
+  width: 100%;
+}
+
+.clear-btn {
+  margin-top: 0.25rem;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 600;
+}
+
+/* Loading */
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  gap: 1.5rem;
+}
+
+.loading-container p {
+  font-family: 'Nunito', sans-serif;
+  font-size: 1rem;
+  color: var(--neutral-600);
+}
+
+/* Liste ordonnances */
+.ordonnances-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.ordonnance-card {
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ordonnance-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(26, 111, 191, 0.15);
+}
+
+/* Card header */
+::ng-deep .ordonnance-card .mat-mdc-card-header {
+  padding: 1.5rem;
+  border-bottom: 1px solid var(--neutral-200);
+}
+
+.card-header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  width: 100%;
+  gap: 1rem;
+}
+
+.header-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  flex: 1;
+}
+
+.ordonnance-icon {
+  color: var(--secondary);
+  font-size: 2.5rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+}
+
+::ng-deep .ordonnance-card .mat-mdc-card-title {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--neutral-900);
+  margin: 0 0 0.25rem;
+}
+
+::ng-deep .ordonnance-card .mat-mdc-card-subtitle {
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.9375rem;
+  color: var(--neutral-600);
+  margin: 0;
+}
+
+/* Statuts */
+::ng-deep mat-chip {
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+::ng-deep mat-chip.statut-active {
+  background-color: #E8F5E9;
+  color: var(--secondary);
+}
+
+::ng-deep mat-chip.statut-expired {
+  background-color: var(--neutral-200);
+  color: var(--neutral-600);
+}
+
+::ng-deep mat-chip.statut-cancelled {
+  background-color: #FFEBEE;
+  color: var(--danger);
+}
+
+/* Card content */
+::ng-deep .ordonnance-card .mat-mdc-card-content {
+  padding: 1.5rem;
+}
+
+.ordonnance-number {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.875rem;
+  color: var(--neutral-600);
+  margin-bottom: 1.5rem;
+  padding: 0.75rem;
+  background-color: var(--neutral-100);
+  border-radius: 8px;
+}
+
+.ordonnance-number mat-icon {
+  font-size: 1.125rem;
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--primary);
+}
+
+/* Médicaments */
+.medicaments-section {
+  margin-bottom: 1.5rem;
+}
+
+.medicaments-section h4 {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--neutral-900);
+  margin: 0 0 0.75rem;
+}
+
+.medicaments-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+::ng-deep .medicaments-chips mat-chip {
+  background-color: #E3F2FD;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+::ng-deep .medicaments-chips mat-chip mat-icon {
+  font-size: 1rem;
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Description */
+.description-section {
+  margin-bottom: 1.5rem;
+}
+
+.description-section p {
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.9375rem;
+  color: var(--neutral-600);
+  line-height: 1.6;
+  margin: 0 0 0.5rem;
+}
+
+.description-section p.truncated {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.description-section button {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 600;
+  padding: 0;
+}
+
+/* Validité */
+.validite-info {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.875rem;
+  color: var(--neutral-600);
+  padding: 0.75rem;
+  background-color: #FFF3E0;
+  border-left: 4px solid var(--warning);
+  border-radius: 8px;
+}
+
+.validite-info mat-icon {
+  font-size: 1.125rem;
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--warning);
+}
+
+/* Card actions */
+::ng-deep .ordonnance-card .mat-mdc-card-actions {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--neutral-200);
+  display: flex;
+  gap: 1rem;
+}
+
+::ng-deep .ordonnance-card .mat-mdc-card-actions button {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 600;
+}
+
+/* Empty state */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  text-align: center;
+  padding: 3rem 2rem;
+}
+
+.empty-state mat-icon {
+  font-size: 80px;
+  width: 80px;
+  height: 80px;
+  color: var(--neutral-200);
+  margin-bottom: 1.5rem;
+}
+
+.empty-state h3 {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--neutral-900);
+  margin: 0 0 0.5rem;
+}
+
+.empty-state p {
+  font-family: 'Nunito', sans-serif;
+  font-size: 1rem;
+  color: var(--neutral-600);
+  margin: 0 0 1.5rem;
+}
+
+/* Pagination */
+::ng-deep mat-paginator {
+  background-color: var(--white);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  font-family: 'Nunito', sans-serif;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .filters-form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .search-field {
+    grid-column: 1 / -1;
+  }
+
+  .clear-btn {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 767px) {
+  .header-title h1 {
+    font-size: 1.75rem;
+  }
+
+  .filters-form {
+    grid-template-columns: 1fr;
+  }
+
+  .card-header-content {
+    flex-direction: column;
+  }
+
+  .header-left {
+    width: 100%;
+  }
+
+  ::ng-deep .ordonnance-card .mat-mdc-card-actions {
+    flex-direction: column;
+  }
+
+  ::ng-deep .ordonnance-card .mat-mdc-card-actions button {
+    width: 100%;
+  }
+
+  .medicaments-chips {
+    flex-direction: column;
+  }
+}

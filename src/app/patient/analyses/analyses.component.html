@@ -1,0 +1,356 @@
+<div class="analyses-container">
+  <!-- En-tête -->
+  <div class="page-header">
+    <div class="header-title">
+      <h1>
+        <mat-icon>science</mat-icon>
+        Mes Analyses Médicales
+      </h1>
+      <p class="subtitle">Consultez vos résultats d'analyses et leur évolution</p>
+    </div>
+    <button mat-stroked-button (click)="exportToCSV()" class="export-btn">
+      <mat-icon>file_download</mat-icon>
+      Exporter CSV
+    </button>
+  </div>
+
+  <!-- Statistiques -->
+  <div *ngIf="stats" class="stats-grid">
+    <mat-card class="stat-card stat-total">
+      <mat-card-content>
+        <div class="stat-icon">
+          <mat-icon>assignment</mat-icon>
+        </div>
+        <div class="stat-info">
+          <h3 class="stat-value">{{ stats.total }}</h3>
+          <p class="stat-label">Total analyses</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card stat-normal">
+      <mat-card-content>
+        <div class="stat-icon">
+          <mat-icon>check_circle</mat-icon>
+        </div>
+        <div class="stat-info">
+          <h3 class="stat-value">{{ stats.normales }}</h3>
+          <p class="stat-label">Normales</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card stat-warning">
+      <mat-card-content>
+        <div class="stat-icon">
+          <mat-icon>warning</mat-icon>
+        </div>
+        <div class="stat-info">
+          <h3 class="stat-value">{{ stats.aSurveiller }}</h3>
+          <p class="stat-label">À surveiller</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card stat-danger">
+      <mat-card-content>
+        <div class="stat-icon">
+          <mat-icon>error</mat-icon>
+        </div>
+        <div class="stat-info">
+          <h3 class="stat-value">{{ stats.anormales }}</h3>
+          <p class="stat-label">Anormales</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card stat-pending">
+      <mat-card-content>
+        <div class="stat-icon">
+          <mat-icon>hourglass_empty</mat-icon>
+        </div>
+        <div class="stat-info">
+          <h3 class="stat-value">{{ stats.enCours }}</h3>
+          <p class="stat-label">En cours</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Filtres -->
+  <mat-card class="filters-card">
+    <mat-card-content>
+      <form [formGroup]="filterForm" class="filters-form">
+        <mat-form-field appearance="outline">
+          <mat-label>Type d'analyse</mat-label>
+          <mat-select formControlName="type">
+            <mat-option value="">Tous les types</mat-option>
+            <mat-option *ngFor="let type of typesAnalyses" [value]="type">
+              {{ type }}
+            </mat-option>
+          </mat-select>
+          <mat-icon matPrefix>category</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Date début</mat-label>
+          <input matInput [matDatepicker]="pickerDebut" formControlName="dateDebut">
+          <mat-icon matPrefix>event</mat-icon>
+          <mat-datepicker-toggle matSuffix [for]="pickerDebut"></mat-datepicker-toggle>
+          <mat-datepicker #pickerDebut></mat-datepicker>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Date fin</mat-label>
+          <input matInput [matDatepicker]="pickerFin" formControlName="dateFin">
+          <mat-icon matPrefix>event</mat-icon>
+          <mat-datepicker-toggle matSuffix [for]="pickerFin"></mat-datepicker-toggle>
+          <mat-datepicker #pickerFin></mat-datepicker>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Statut</mat-label>
+          <mat-select formControlName="statut">
+            <mat-option value="">Tous les statuts</mat-option>
+            <mat-option value="Normal">Normal</mat-option>
+            <mat-option value="À surveiller">À surveiller</mat-option>
+            <mat-option value="Anormal">Anormal</mat-option>
+            <mat-option value="En cours">En cours</mat-option>
+          </mat-select>
+          <mat-icon matPrefix>filter_list</mat-icon>
+        </mat-form-field>
+
+        <button mat-stroked-button type="button" (click)="clearFilters()" class="clear-btn">
+          <mat-icon>clear</mat-icon>
+          Réinitialiser
+        </button>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="loading-container">
+    <mat-spinner diameter="60"></mat-spinner>
+    <p>Chargement des analyses...</p>
+  </div>
+
+  <!-- Tableau -->
+  <div *ngIf="!isLoading" class="table-container">
+    <table 
+      mat-table 
+      [dataSource]="dataSource" 
+      matSort 
+      class="analyses-table"
+      aria-label="Tableau des analyses médicales">
+      
+      <caption class="sr-only">Liste de vos analyses médicales avec leurs résultats</caption>
+
+      <!-- Colonne Type -->
+      <ng-container matColumnDef="type">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header scope="col" aria-sort="none">
+          Type d'analyse
+        </th>
+        <td mat-cell *matCellDef="let analyse">
+          <div class="cell-type">
+            <mat-icon>science</mat-icon>
+            <span>{{ analyse.type }}</span>
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- Colonne Date -->
+      <ng-container matColumnDef="date">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header scope="col" aria-sort="none">
+          Date
+        </th>
+        <td mat-cell *matCellDef="let analyse">{{ analyse.date }}</td>
+      </ng-container>
+
+      <!-- Colonne Centre -->
+      <ng-container matColumnDef="centre">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header scope="col" aria-sort="none">
+          Centre d'analyse
+        </th>
+        <td mat-cell *matCellDef="let analyse">
+          <div class="cell-centre">
+            <mat-icon>location_on</mat-icon>
+            <span>{{ analyse.centre }}</span>
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- Colonne Résultat -->
+      <ng-container matColumnDef="resultat">
+        <th mat-header-cell *matHeaderCellDef scope="col">
+          Résultat
+        </th>
+        <td mat-cell *matCellDef="let analyse">{{ analyse.resultatGlobal }}</td>
+      </ng-container>
+
+      <!-- Colonne Statut -->
+      <ng-container matColumnDef="statut">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header scope="col" aria-sort="none">
+          Statut
+        </th>
+        <td mat-cell *matCellDef="let analyse">
+          <mat-chip 
+            [ngClass]="getStatutClass(analyse.statut)"
+            [attr.aria-label]="'Statut: ' + analyse.statut">
+            {{ analyse.statut }}
+          </mat-chip>
+        </td>
+      </ng-container>
+
+      <!-- Colonne Actions -->
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef scope="col">
+          Actions
+        </th>
+        <td mat-cell *matCellDef="let analyse">
+          <button 
+            mat-icon-button 
+            color="primary" 
+            (click)="viewDetails(analyse)"
+            [attr.aria-label]="'Voir les détails de ' + analyse.type"
+            [attr.aria-expanded]="selectedAnalyse?.id === analyse.id">
+            <mat-icon>{{ selectedAnalyse?.id === analyse.id ? 'expand_less' : 'visibility' }}</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr 
+        mat-row 
+        *matRowDef="let row; columns: displayedColumns;"
+        [ngClass]="getRowClass(row)">
+      </tr>
+    </table>
+
+    <mat-paginator
+      [pageSizeOptions]="[5, 10, 25, 50]"
+      showFirstLastButtons
+      aria-label="Sélectionner la page des analyses">
+    </mat-paginator>
+  </div>
+
+  <!-- Panneau de détails -->
+  <mat-card *ngIf="selectedAnalyse" class="details-panel">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>info</mat-icon>
+        Détails de l'analyse
+      </mat-card-title>
+      <button mat-icon-button (click)="selectedAnalyse = null" aria-label="Fermer les détails">
+        <mat-icon>close</mat-icon>
+      </button>
+    </mat-card-header>
+
+    <mat-card-content>
+      <!-- Informations générales -->
+      <div class="detail-section">
+        <h3>Informations générales</h3>
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="label">Type :</span>
+            <span class="value">{{ selectedAnalyse.type }}</span>
+          </div>
+          <div class="info-item">
+            <span class="label">Date :</span>
+            <span class="value">{{ selectedAnalyse.date }}</span>
+          </div>
+          <div class="info-item">
+            <span class="label">Centre :</span>
+            <span class="value">{{ selectedAnalyse.centre }}</span>
+          </div>
+          <div class="info-item">
+            <span class="label">Laboratoire :</span>
+            <span class="value">{{ selectedAnalyse.laboratoire }}</span>
+          </div>
+          <div class="info-item">
+            <span class="label">Prescripteur :</span>
+            <span class="value">{{ selectedAnalyse.prescripteur }}</span>
+          </div>
+          <div class="info-item">
+            <span class="label">Date d'ajout :</span>
+            <span class="value">{{ selectedAnalyse.dateAjout }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Paramètres -->
+      <div class="detail-section">
+        <h3>Paramètres analysés</h3>
+        <div *ngFor="let parametre of selectedAnalyse.parametres" class="parametre-card">
+          <div class="parametre-header">
+            <h4>{{ parametre.parametre }}</h4>
+            <mat-chip [ngClass]="getStatutClass(parametre.statut)">
+              {{ parametre.statut }}
+            </mat-chip>
+          </div>
+
+          <div class="parametre-values">
+            <div class="value-item">
+              <span class="label">Valeur obtenue :</span>
+              <span class="value-highlight">{{ parametre.valeur }} {{ parametre.unite }}</span>
+            </div>
+            <div class="value-item">
+              <span class="label">Valeur de référence :</span>
+              <span class="value">{{ parametre.valeurReference }}</span>
+            </div>
+          </div>
+
+          <!-- Barre de progression visuelle -->
+          <div *ngIf="parametre.valeurObtenue && parametre.valeurMin && parametre.valeurMax" class="progress-section">
+            <div class="progress-labels">
+              <span>{{ parametre.valeurMin }}</span>
+              <span>{{ parametre.valeurMax }}</span>
+            </div>
+            <mat-progress-bar
+              mode="determinate"
+              [value]="getProgressValue(parametre)"
+              [color]="getProgressColor(parametre.statut)">
+            </mat-progress-bar>
+            <div class="progress-marker" [style.left.%]="getProgressValue(parametre)">
+              <mat-icon>place</mat-icon>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Commentaire technicien -->
+      <div *ngIf="selectedAnalyse.commentaireTechnicien" class="detail-section">
+        <h3>Commentaire du technicien</h3>
+        <div class="commentaire-box">
+          <mat-icon>comment</mat-icon>
+          <p>{{ selectedAnalyse.commentaireTechnicien }}</p>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Empty state -->
+  <div *ngIf="!isLoading && dataSource?.data?.length === 0" class="empty-state">
+    <mat-icon>inbox</mat-icon>
+    <h3>Aucune analyse trouvée</h3>
+    <p>Aucune analyse ne correspond à vos critères de recherche</p>
+    <button mat-raised-button color="primary" (click)="clearFilters()">
+      <mat-icon>clear</mat-icon>
+      Réinitialiser les filtres
+    </button>
+  </div>
+</div>
+
+<!-- Style pour lecteur d'écran uniquement -->
+<style>
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+</style>

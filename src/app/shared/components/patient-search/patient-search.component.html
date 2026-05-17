@@ -1,0 +1,78 @@
+<div class="patient-search-container">
+  <!-- Barre de recherche -->
+  <div class="search-field" *ngIf="!selectedPatient">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>{{ placeholder }}</mat-label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input 
+        matInput 
+        [formControl]="searchControl"
+        [matAutocomplete]="auto"
+        placeholder="Nom, prénom ou N° patient">
+      <mat-spinner 
+        *ngIf="isLoading" 
+        matSuffix 
+        diameter="20">
+      </mat-spinner>
+      <button 
+        mat-icon-button 
+        matSuffix 
+        *ngIf="showQRScanner && !isLoading"
+        (click)="openQRScanner()"
+        matTooltip="Scanner un QR code">
+        <mat-icon>qr_code_scanner</mat-icon>
+      </button>
+    </mat-form-field>
+
+    <mat-autocomplete 
+      #auto="matAutocomplete" 
+      [displayWith]="displayFn"
+      (optionSelected)="onPatientSelect($event.option.value)">
+      <mat-option 
+        *ngFor="let patient of filteredPatients$ | async" 
+        [value]="patient"
+        class="patient-option">
+        <div class="patient-option-content">
+          <div class="patient-avatar">
+            {{ getInitials(patient) }}
+          </div>
+          <div class="patient-info">
+            <div class="patient-name">{{ patient.prenom }} {{ patient.nom }}</div>
+            <div class="patient-details">
+              {{ patient.dateNaissance }} • N° {{ patient.id }}
+            </div>
+          </div>
+        </div>
+      </mat-option>
+      <mat-option *ngIf="(filteredPatients$ | async)?.length === 0 && searchControl.value && !isLoading" disabled>
+        <div class="no-results">
+          <mat-icon>search_off</mat-icon>
+          Aucun patient trouvé
+        </div>
+      </mat-option>
+    </mat-autocomplete>
+  </div>
+
+  <!-- Patient sélectionné -->
+  <div class="selected-patient-bar" *ngIf="selectedPatient">
+    <div class="selected-patient-content">
+      <div class="patient-avatar selected">
+        {{ getInitials(selectedPatient) }}
+      </div>
+      <div class="patient-info">
+        <div class="patient-name">
+          {{ selectedPatient.prenom }} {{ selectedPatient.nom }}
+        </div>
+        <div class="patient-details">
+          {{ calculateAge(selectedPatient.dateNaissance) }} ans • N° {{ selectedPatient.id }}
+        </div>
+      </div>
+    </div>
+    <button 
+      mat-icon-button 
+      (click)="clearSelection()"
+      matTooltip="Changer de patient">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+</div>

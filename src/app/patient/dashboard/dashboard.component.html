@@ -1,0 +1,176 @@
+<div class="dashboard-container">
+  <!-- Loading state -->
+  <div *ngIf="isLoading" class="loading-container">
+    <mat-spinner diameter="60"></mat-spinner>
+    <p>Chargement de vos données...</p>
+  </div>
+
+  <!-- Dashboard content -->
+  <div *ngIf="!isLoading && dashboardData" class="dashboard-content">
+    
+    <!-- Section 1: Carte de bienvenue -->
+    <mat-card class="hero-card">
+      <mat-card-content>
+        <div class="hero-content">
+          <div class="welcome-section">
+            <h1 class="welcome-title">
+              {{ getGreeting() }}, {{ dashboardData.patient.prenom }} 👋
+            </h1>
+            <p class="welcome-date">
+              {{ currentDate | date:'EEEE d MMMM yyyy':'':'fr' }} • {{ currentDate | date:'HH:mm' }}
+            </p>
+            <button mat-stroked-button color="primary" (click)="downloadDossier()" class="download-btn">
+              <mat-icon>download</mat-icon>
+              Télécharger mon dossier PDF
+            </button>
+          </div>
+          
+          <div class="qr-section">
+            <div class="qr-code-small">
+              <img [src]="dashboardData.patient.qrCode" alt="QR Code patient">
+            </div>
+            <button mat-button (click)="enlargeQRCode()" class="enlarge-btn">
+              <mat-icon>zoom_in</mat-icon>
+              Agrandir
+            </button>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Section 2: Cartes de statistiques -->
+    <div class="stats-grid">
+      <mat-card class="stat-card stat-ordonnances">
+        <mat-card-content>
+          <div class="stat-icon">
+            <mat-icon>medication</mat-icon>
+          </div>
+          <div class="stat-info">
+            <h3 class="stat-value">{{ dashboardData.stats.ordonnances }}</h3>
+            <p class="stat-label">Ordonnances</p>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card stat-analyses">
+        <mat-card-content>
+          <div class="stat-icon">
+            <mat-icon>science</mat-icon>
+          </div>
+          <div class="stat-info">
+            <h3 class="stat-value">{{ dashboardData.stats.analyses }}</h3>
+            <p class="stat-label">Analyses</p>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card stat-images">
+        <mat-card-content>
+          <div class="stat-icon">
+            <mat-icon>image</mat-icon>
+          </div>
+          <div class="stat-info">
+            <h3 class="stat-value">{{ dashboardData.stats.images }}</h3>
+            <p class="stat-label">Images médicales</p>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card stat-consultation">
+        <mat-card-content>
+          <div class="stat-icon">
+            <mat-icon>event</mat-icon>
+          </div>
+          <div class="stat-info">
+            <h3 class="stat-value">{{ dashboardData.stats.derniereConsultation }}</h3>
+            <p class="stat-label">Dernière consultation</p>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Section 3: Dernières ordonnances -->
+    <mat-card class="section-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>medication</mat-icon>
+          Ordonnances récentes
+        </mat-card-title>
+        <a routerLink="/patient/ordonnances" class="view-all-link">
+          Voir tout
+          <mat-icon>arrow_forward</mat-icon>
+        </a>
+      </mat-card-header>
+      <mat-card-content>
+        <mat-list *ngIf="dashboardData.dernieresOrdonnances.length > 0">
+          <mat-list-item *ngFor="let ordonnance of dashboardData.dernieresOrdonnances">
+            <mat-icon matListItemIcon>description</mat-icon>
+            <div matListItemTitle>Ordonnance {{ ordonnance.id }}</div>
+            <div matListItemLine>{{ ordonnance.medecin }} • {{ ordonnance.date }}</div>
+            <span matListItemMeta class="status-badge" [class.active]="ordonnance.statut === 'Active'">
+              {{ ordonnance.statut }}
+            </span>
+          </mat-list-item>
+        </mat-list>
+
+        <div *ngIf="dashboardData.dernieresOrdonnances.length === 0" class="empty-state">
+          <mat-icon>inbox</mat-icon>
+          <p>Aucune ordonnance pour le moment</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Section 4: Derniers résultats d'analyses -->
+    <mat-card class="section-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>science</mat-icon>
+          Analyses récentes
+        </mat-card-title>
+        <a routerLink="/patient/analyses" class="view-all-link">
+          Voir tout
+          <mat-icon>arrow_forward</mat-icon>
+        </a>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="table-container" *ngIf="dashboardData.dernieresAnalyses.length > 0">
+          <table mat-table [dataSource]="dashboardData.dernieresAnalyses" class="analyses-table">
+            
+            <ng-container matColumnDef="type">
+              <th mat-header-cell *matHeaderCellDef>Type d'analyse</th>
+              <td mat-cell *matCellDef="let analyse">{{ analyse.type }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="date">
+              <th mat-header-cell *matHeaderCellDef>Date</th>
+              <td mat-cell *matCellDef="let analyse">{{ analyse.date }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="resultat">
+              <th mat-header-cell *matHeaderCellDef>Résultat</th>
+              <td mat-cell *matCellDef="let analyse">{{ analyse.resultat }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="statut">
+              <th mat-header-cell *matHeaderCellDef>Statut</th>
+              <td mat-cell *matCellDef="let analyse">
+                <span class="status-badge" [ngClass]="getStatusClass(analyse.statut)">
+                  {{ analyse.statut }}
+                </span>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+          </table>
+        </div>
+
+        <div *ngIf="dashboardData.dernieresAnalyses.length === 0" class="empty-state">
+          <mat-icon>inbox</mat-icon>
+          <p>Aucune analyse disponible</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+  </div>
+</div>

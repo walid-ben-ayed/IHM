@@ -1,0 +1,267 @@
+<div class="register-container">
+  <mat-card class="register-card">
+    <!-- En-tête -->
+    <mat-card-header class="register-header">
+      <div class="logo-section">
+        <div class="logo-icon">
+          <svg width="40" height="40" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M24 4L24 44M4 24L44 24" stroke="#1A6FBF" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="24" cy="24" r="20" stroke="#1A6FBF" stroke-width="3"/>
+          </svg>
+        </div>
+        <div>
+          <mat-card-title>Créer votre compte patient</mat-card-title>
+          <mat-card-subtitle>Rejoignez le système DME en quelques étapes</mat-card-subtitle>
+        </div>
+      </div>
+    </mat-card-header>
+
+    <mat-card-content>
+      <!-- Stepper -->
+      <mat-stepper #stepper linear>
+        
+        <!-- ÉTAPE 1 : Informations personnelles -->
+        <mat-step [stepControl]="step1Form" label="Informations personnelles" aria-label="Étape 1 : Informations personnelles">
+          <form [formGroup]="step1Form" class="step-form">
+            <h2 class="step-title">Vos informations personnelles</h2>
+            
+            <div class="form-row">
+              <mat-form-field appearance="outline" class="half-width">
+                <mat-label>Prénom</mat-label>
+                <input matInput formControlName="prenom" placeholder="Jean" aria-required="true">
+                <mat-icon matPrefix>person</mat-icon>
+                <mat-error *ngIf="step1Form.get('prenom')?.hasError('required')">
+                  Le prénom est requis
+                </mat-error>
+                <mat-error *ngIf="step1Form.get('prenom')?.hasError('minlength')">
+                  Minimum 2 caractères
+                </mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="half-width">
+                <mat-label>Nom</mat-label>
+                <input matInput formControlName="nom" placeholder="Dupont" aria-required="true">
+                <mat-icon matPrefix>badge</mat-icon>
+                <mat-error *ngIf="step1Form.get('nom')?.hasError('required')">
+                  Le nom est requis
+                </mat-error>
+                <mat-error *ngIf="step1Form.get('nom')?.hasError('minlength')">
+                  Minimum 2 caractères
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            <div class="form-row">
+              <mat-form-field appearance="outline" class="half-width">
+                <mat-label>Date de naissance</mat-label>
+                <input matInput [matDatepicker]="picker" formControlName="dateNaissance" 
+                       placeholder="JJ/MM/AAAA" [max]="maxDate" aria-required="true">
+                <mat-icon matPrefix>calendar_today</mat-icon>
+                <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                <mat-datepicker #picker></mat-datepicker>
+                <mat-error *ngIf="step1Form.get('dateNaissance')?.hasError('required')">
+                  La date de naissance est requise
+                </mat-error>
+                <mat-error *ngIf="step1Form.get('dateNaissance')?.hasError('maxDate')">
+                  Date invalide
+                </mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="half-width">
+                <mat-label>Genre</mat-label>
+                <mat-select formControlName="genre" aria-required="true">
+                  <mat-option *ngFor="let genre of genres" [value]="genre.value">
+                    {{ genre.label }}
+                  </mat-option>
+                </mat-select>
+                <mat-icon matPrefix>wc</mat-icon>
+                <mat-error>Le genre est requis</mat-error>
+              </mat-form-field>
+            </div>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Numéro de téléphone</mat-label>
+              <input matInput formControlName="telephone" placeholder="+216 XX XXX XXX" aria-required="true">
+              <mat-icon matPrefix>phone</mat-icon>
+              <mat-error *ngIf="step1Form.get('telephone')?.hasError('required')">
+                Le numéro de téléphone est requis
+              </mat-error>
+              <mat-error *ngIf="step1Form.get('telephone')?.hasError('pattern')">
+                Format invalide (ex: +216 20 123 456)
+              </mat-error>
+            </mat-form-field>
+
+            <div class="step-actions">
+              <button mat-raised-button color="primary" matStepperNext [disabled]="step1Form.invalid">
+                Suivant
+                <mat-icon>arrow_forward</mat-icon>
+              </button>
+            </div>
+          </form>
+        </mat-step>
+
+        <!-- ÉTAPE 2 : Coordonnées & sécurité -->
+        <mat-step [stepControl]="step2Form" label="Coordonnées & sécurité" aria-label="Étape 2 : Coordonnées et sécurité">
+          <form [formGroup]="step2Form" class="step-form">
+            <h2 class="step-title">Coordonnées et sécurité</h2>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Adresse email</mat-label>
+              <input matInput type="email" formControlName="email" 
+                     placeholder="exemple@email.com" autocomplete="email" aria-required="true">
+              <mat-icon matPrefix>email</mat-icon>
+              <mat-error *ngIf="step2Form.get('email')?.hasError('required')">
+                L'email est requis
+              </mat-error>
+              <mat-error *ngIf="step2Form.get('email')?.hasError('email')">
+                Format d'email invalide
+              </mat-error>
+              <mat-error *ngIf="step2Form.get('email')?.hasError('emailTaken')">
+                Cet email est déjà utilisé
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Adresse</mat-label>
+              <input matInput formControlName="adresse" placeholder="123 Rue de la Santé" aria-required="true">
+              <mat-icon matPrefix>home</mat-icon>
+              <mat-error>L'adresse est requise</mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Ville</mat-label>
+              <input matInput formControlName="ville" placeholder="Tunis" aria-required="true">
+              <mat-icon matPrefix>location_city</mat-icon>
+              <mat-error>La ville est requise</mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Mot de passe</mat-label>
+              <input matInput type="password" formControlName="motDePasse" 
+                     autocomplete="new-password" aria-required="true"
+                     placeholder="Min. 8 caractères, 1 majuscule, 1 chiffre, 1 spécial">
+              <mat-icon matPrefix>lock</mat-icon>
+              <mat-error *ngIf="step2Form.get('motDePasse')?.hasError('required')">
+                Le mot de passe est requis
+              </mat-error>
+              <mat-error *ngIf="step2Form.get('motDePasse')?.hasError('weakPassword')">
+                Le mot de passe doit contenir au moins 8 caractères, 1 majuscule, 1 chiffre et 1 caractère spécial
+              </mat-error>
+            </mat-form-field>
+
+            <!-- Indicateur de force du mot de passe -->
+            <div class="password-strength" *ngIf="step2Form.get('motDePasse')?.value">
+              <div class="strength-label">
+                Force du mot de passe : <strong>{{ passwordStrengthLabel }}</strong>
+              </div>
+              <mat-progress-bar 
+                mode="determinate" 
+                [value]="passwordStrength"
+                [color]="getPasswordStrengthColor()">
+              </mat-progress-bar>
+            </div>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Confirmer le mot de passe</mat-label>
+              <input matInput type="password" formControlName="confirmerMotDePasse" 
+                     autocomplete="new-password" aria-required="true">
+              <mat-icon matPrefix>lock_outline</mat-icon>
+              <mat-error *ngIf="step2Form.hasError('passwordMismatch')">
+                Les mots de passe ne correspondent pas
+              </mat-error>
+            </mat-form-field>
+
+            <div class="step-actions">
+              <button mat-button matStepperPrevious>
+                <mat-icon>arrow_back</mat-icon>
+                Précédent
+              </button>
+              <button mat-raised-button color="primary" matStepperNext [disabled]="step2Form.invalid">
+                Suivant
+                <mat-icon>arrow_forward</mat-icon>
+              </button>
+            </div>
+          </form>
+        </mat-step>
+
+        <!-- ÉTAPE 3 : Récapitulatif & confirmation -->
+        <mat-step [stepControl]="step3Form" label="Confirmation" aria-label="Étape 3 : Récapitulatif et confirmation">
+          <form [formGroup]="step3Form" class="step-form">
+            <h2 class="step-title">Récapitulatif de votre inscription</h2>
+
+            <div class="summary-section">
+              <h3>Informations personnelles</h3>
+              <div class="summary-grid">
+                <div class="summary-item">
+                  <span class="label">Nom complet :</span>
+                  <span class="value">{{ getSummaryData().prenom }} {{ getSummaryData().nom }}</span>
+                </div>
+                <div class="summary-item">
+                  <span class="label">Date de naissance :</span>
+                  <span class="value">{{ getSummaryData().dateNaissance | date:'dd/MM/yyyy' }}</span>
+                </div>
+                <div class="summary-item">
+                  <span class="label">Genre :</span>
+                  <span class="value">{{ getSummaryData().genre }}</span>
+                </div>
+                <div class="summary-item">
+                  <span class="label">Téléphone :</span>
+                  <span class="value">{{ getSummaryData().telephone }}</span>
+                </div>
+              </div>
+
+              <h3>Coordonnées</h3>
+              <div class="summary-grid">
+                <div class="summary-item">
+                  <span class="label">Email :</span>
+                  <span class="value">{{ getSummaryData().email }}</span>
+                </div>
+                <div class="summary-item">
+                  <span class="label">Adresse :</span>
+                  <span class="value">{{ getSummaryData().adresse }}</span>
+                </div>
+                <div class="summary-item">
+                  <span class="label">Ville :</span>
+                  <span class="value">{{ getSummaryData().ville }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="cgu-section">
+              <mat-checkbox formControlName="acceptCGU" aria-required="true">
+                J'accepte les 
+                <a href="#" target="_blank" class="link-primary">conditions d'utilisation</a> 
+                et la 
+                <a href="#" target="_blank" class="link-primary">politique de confidentialité</a>
+              </mat-checkbox>
+              <mat-error *ngIf="step3Form.get('acceptCGU')?.touched && step3Form.get('acceptCGU')?.invalid">
+                Vous devez accepter les conditions pour continuer
+              </mat-error>
+            </div>
+
+            <div class="info-box">
+              <mat-icon>info</mat-icon>
+              <p>Après inscription, vous recevrez votre QR code unique par email. Ce code vous permettra d'accéder rapidement à vos informations médicales.</p>
+            </div>
+
+            <div class="step-actions">
+              <button mat-button matStepperPrevious [disabled]="isLoading">
+                <mat-icon>arrow_back</mat-icon>
+                Précédent
+              </button>
+              <button mat-raised-button color="primary" (click)="onSubmit()" 
+                      [disabled]="step3Form.invalid || isLoading">
+                <mat-spinner *ngIf="isLoading" diameter="20" color="accent"></mat-spinner>
+                <span *ngIf="!isLoading">Créer mon compte</span>
+              </button>
+            </div>
+          </form>
+        </mat-step>
+      </mat-stepper>
+    </mat-card-content>
+
+    <mat-card-footer class="register-footer">
+      <p>Vous avez déjà un compte ? <a routerLink="/login" class="link-primary">Se connecter</a></p>
+    </mat-card-footer>
+  </mat-card>
+</div>

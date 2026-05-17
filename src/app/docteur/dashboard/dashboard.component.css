@@ -1,0 +1,325 @@
+:host {
+  --primary: #1A6FBF;
+  --secondary: #27AE8F;
+  --danger: #D94F3D;
+  --warning: #E8A838;
+  --neutral-100: #F4F6FA;
+  --neutral-200: #E2E8F0;
+  --neutral-600: #4A5568;
+  --neutral-900: #1A202C;
+  --white: #FFFFFF;
+  --shadow: 0 4px 16px rgba(26, 111, 191, 0.10);
+}
+
+.dashboard-container {
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+/* En-tête de bienvenue */
+.welcome-header {
+  background: linear-gradient(135deg, var(--primary) 0%, #1557a0 100%);
+  color: var(--white);
+  padding: 2rem;
+  border-radius: 12px;
+  margin-bottom: 2rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.welcome-content h1 {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem;
+}
+
+.specialite {
+  font-family: 'Nunito', sans-serif;
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin: 0 0 0.5rem;
+  opacity: 0.9;
+}
+
+.date-time {
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.9375rem;
+  margin: 0;
+  opacity: 0.8;
+}
+
+.licence-info {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: rgba(255, 255, 255, 0.2);
+  padding: 0.75rem 1.25rem;
+  border-radius: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.875rem;
+}
+
+/* Cartes statistiques */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.stat-card {
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+
+::ng-deep .stat-card .mat-mdc-card-content {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.5rem;
+}
+
+.stat-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stat-icon mat-icon {
+  font-size: 2rem;
+  width: 2rem;
+  height: 2rem;
+}
+
+.stat-info h3 {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--neutral-900);
+  margin: 0 0 0.25rem;
+}
+
+.stat-info p {
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.875rem;
+  color: var(--neutral-600);
+  margin: 0;
+}
+
+/* Grille principale */
+.main-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+
+mat-card {
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+
+::ng-deep mat-card mat-card-header {
+  margin-bottom: 1.5rem;
+}
+
+::ng-deep mat-card mat-card-title {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--neutral-900);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+::ng-deep mat-card mat-card-title mat-icon {
+  color: var(--primary);
+  font-size: 1.5rem;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* Liste des patients */
+.patients-list {
+  padding: 0;
+}
+
+::ng-deep .patients-list mat-list-item {
+  height: auto;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--neutral-200);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 1rem;
+  align-items: center;
+}
+
+::ng-deep .patients-list mat-list-item:last-child {
+  border-bottom: none;
+}
+
+.patient-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--white);
+}
+
+.patient-name {
+  font-family: 'Nunito', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--neutral-900);
+}
+
+.patient-date {
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.875rem;
+  color: var(--neutral-600);
+}
+
+.view-dme-btn {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 600;
+}
+
+::ng-deep mat-card mat-card-actions {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--neutral-200);
+}
+
+::ng-deep mat-card mat-card-actions button {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 600;
+}
+
+/* Table ordonnances */
+.ordonnances-table {
+  width: 100%;
+}
+
+::ng-deep .ordonnances-table th {
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--neutral-600);
+}
+
+::ng-deep .ordonnances-table td {
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.9375rem;
+  color: var(--neutral-900);
+}
+
+::ng-deep .ordonnances-table mat-chip {
+  font-size: 0.75rem;
+  min-height: 24px;
+}
+
+/* Actions rapides */
+.quick-actions {
+  margin-bottom: 2rem;
+}
+
+.quick-actions h2 {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--neutral-900);
+  margin: 0 0 1.5rem;
+}
+
+.actions-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+}
+
+.action-btn {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 600;
+  padding: 1.5rem 1rem;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.action-btn mat-icon {
+  font-size: 2rem;
+  width: 2rem;
+  height: 2rem;
+}
+
+/* Loading */
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  gap: 1.5rem;
+}
+
+.loading-container p {
+  font-family: 'Nunito', sans-serif;
+  font-size: 1rem;
+  color: var(--neutral-600);
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .main-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .actions-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .welcome-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .welcome-content h1 {
+    font-size: 1.5rem;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .actions-grid {
+    grid-template-columns: 1fr;
+  }
+
+  ::ng-deep .patients-list mat-list-item {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .view-dme-btn {
+    width: 100%;
+  }
+}

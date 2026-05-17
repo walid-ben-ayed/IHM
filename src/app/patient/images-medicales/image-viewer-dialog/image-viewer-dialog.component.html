@@ -1,0 +1,136 @@
+<div class="viewer-container">
+  <!-- Barre d'outils supérieure -->
+  <div class="toolbar-top">
+    <div class="toolbar-left">
+      <h2>{{ currentImage.nom }}</h2>
+      <span class="image-counter">{{ currentIndex + 1 }} / {{ images.length }}</span>
+    </div>
+    
+    <div class="toolbar-right">
+      <button mat-icon-button (click)="toggleInfo()" matTooltip="Afficher/Masquer les informations (I)">
+        <mat-icon>{{ showInfo ? 'info' : 'info_outline' }}</mat-icon>
+      </button>
+      <button mat-icon-button (click)="downloadImage()" matTooltip="Télécharger">
+        <mat-icon>download</mat-icon>
+      </button>
+      <button mat-icon-button (click)="close()" matTooltip="Fermer (Échap)">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- Zone principale -->
+  <div class="viewer-main">
+    <!-- Image -->
+    <div class="image-container">
+      <img 
+        [src]="currentImage.url" 
+        [alt]="currentImage.description"
+        [style.transform]="getImageTransform()">
+    </div>
+
+    <!-- Panneau d'informations -->
+    <div class="info-panel" *ngIf="showInfo">
+      <h3>
+        <mat-icon>info</mat-icon>
+        Informations de l'examen
+      </h3>
+
+      <div class="info-section">
+        <div class="info-item">
+          <span class="label">Type :</span>
+          <span class="value">{{ currentImage.type }}</span>
+        </div>
+        <div class="info-item">
+          <span class="label">Partie examinée :</span>
+          <span class="value">{{ currentImage.partie }}</span>
+        </div>
+        <div class="info-item">
+          <span class="label">Date :</span>
+          <span class="value">{{ currentImage.date }}</span>
+        </div>
+        <div class="info-item">
+          <span class="label">Centre :</span>
+          <span class="value">{{ currentImage.centre }}</span>
+        </div>
+        <div class="info-item">
+          <span class="label">Médecin :</span>
+          <span class="value">{{ currentImage.medecin }}</span>
+        </div>
+        <div class="info-item" *ngIf="currentImage.taille">
+          <span class="label">Taille :</span>
+          <span class="value">{{ currentImage.taille }}</span>
+        </div>
+      </div>
+
+      <div class="info-section" *ngIf="currentImage.compteRendu">
+        <h4>Compte-rendu</h4>
+        <p class="compte-rendu">{{ currentImage.compteRendu }}</p>
+      </div>
+
+      <div class="info-section">
+        <h4>Raccourcis clavier</h4>
+        <div class="shortcuts">
+          <div class="shortcut-item">
+            <kbd>←</kbd> <kbd>→</kbd>
+            <span>Navigation</span>
+          </div>
+          <div class="shortcut-item">
+            <kbd>+</kbd> <kbd>-</kbd>
+            <span>Zoom</span>
+          </div>
+          <div class="shortcut-item">
+            <kbd>R</kbd>
+            <span>Rotation</span>
+          </div>
+          <div class="shortcut-item">
+            <kbd>I</kbd>
+            <span>Info</span>
+          </div>
+          <div class="shortcut-item">
+            <kbd>Échap</kbd>
+            <span>Fermer</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barre d'outils inférieure -->
+  <div class="toolbar-bottom">
+    <!-- Navigation -->
+    <div class="navigation-controls">
+      <button 
+        mat-icon-button 
+        (click)="previousImage()" 
+        [disabled]="!hasPrevious()"
+        matTooltip="Image précédente (←)">
+        <mat-icon>chevron_left</mat-icon>
+      </button>
+      <button 
+        mat-icon-button 
+        (click)="nextImage()" 
+        [disabled]="!hasNext()"
+        matTooltip="Image suivante (→)">
+        <mat-icon>chevron_right</mat-icon>
+      </button>
+    </div>
+
+    <!-- Contrôles zoom et rotation -->
+    <div class="zoom-controls">
+      <button mat-icon-button (click)="zoomOut()" [disabled]="zoomLevel <= 0.5" matTooltip="Zoom arrière (-)">
+        <mat-icon>zoom_out</mat-icon>
+      </button>
+      <span class="zoom-level">{{ (zoomLevel * 100).toFixed(0) }}%</span>
+      <button mat-icon-button (click)="zoomIn()" [disabled]="zoomLevel >= 3" matTooltip="Zoom avant (+)">
+        <mat-icon>zoom_in</mat-icon>
+      </button>
+      <button mat-icon-button (click)="resetZoom()" matTooltip="Réinitialiser le zoom">
+        <mat-icon>fit_screen</mat-icon>
+      </button>
+      <button mat-icon-button (click)="rotate()" matTooltip="Rotation (R)">
+        <mat-icon>rotate_right</mat-icon>
+      </button>
+    </div>
+  </div>
+</div>
